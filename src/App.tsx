@@ -21,6 +21,7 @@ import { StoreDisplayWorkbookImportPage } from "./features/imports/StoreDisplayW
 import { SupplierSubmissionImportPage } from "./features/imports/SupplierSubmissionImportPage";
 import { PromotionOpportunitiesPage } from "./features/opportunities/PromotionOpportunitiesPage";
 import { DisplayAreaProfilePage } from "./features/performance/PerformancePages";
+import { PricingPerformancePage } from "./features/pricing/PricingPerformancePage";
 import { PerformancePage } from "./features/performance/OndPerformancePage";
 import { ProgramWorkspacePage } from "./features/programs/ProgramWorkspacePage";
 import { AllocationPlannerPage } from "./features/programs/AllocationPlannerPage";
@@ -60,6 +61,7 @@ const router = createBrowserRouter(createRoutesFromElements(<><Route path="campa
     <Route path="stores/:storeId/orders" element={<PlanningScopeBoundary><StoreOrdersPage /></PlanningScopeBoundary>} />
     <Route path="executions/:executionId" element={<PlanningScopeBoundary><ExecutionPage /></PlanningScopeBoundary>} />
     <Route path="compliance/:executionId" element={<PlanningScopeBoundary><CompliancePage /></PlanningScopeBoundary>} />
+    <Route path="performance/pricing" element={<PricingPerformancePage />} />
     <Route path="performance" element={<PlanningScopeBoundary><PerformancePage /></PlanningScopeBoundary>} />
     <Route path="display-areas/:displayAreaId" element={<PlanningScopeBoundary><DisplayAreaProfilePage /></PlanningScopeBoundary>} />
     <Route path="*" element={<EmptyState title="Page not found" message="This merchandising route does not exist." />} />

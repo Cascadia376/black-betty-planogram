@@ -39,10 +39,11 @@ function buildNavigation(data: PlatformSnapshot | undefined, role: UserRole, sha
       { to: `/stores/${store.id}/orders${program ? `?program=${program.id}` : ""}`, label: "Orders", icon: ShoppingCart, matches: (path: string) => path.includes("/orders"), roles: undefined },
     ] : []),
     ...(execution ? [{ to: `/compliance/${execution.id}`, label: "Compliance", icon: ClipboardCheck, matches: (path: string) => path.startsWith("/compliance"), roles: reviewRoles }] : []),
+    { to: "/performance/pricing", label: "Pricing Performance", icon: BarChart3, matches: (path: string) => path === "/performance/pricing", roles: reviewRoles },
     { to: "/performance", label: "Performance", icon: BarChart3, matches: (path: string, search: string) => path === "/performance" && !search.includes("view=recommendations"), roles: reviewRoles },
     { to: "/performance?view=recommendations", label: "Recommendations", icon: Lightbulb, matches: (path: string, search: string) => path === "/performance" && search.includes("view=recommendations"), roles: reviewRoles },
   ];
-  const liveLabels = new Set(["Campaigns", "Import OND workbook", "Displays", "Stores"]);
+  const liveLabels = new Set(["Campaigns", "Import OND workbook", "Displays", "Stores", "Pricing Performance"]);
   return items.filter((item) => (!shared || liveLabels.has(item.label)) && (!item.roles || item.roles.includes(role)));
 }
 
