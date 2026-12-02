@@ -1,6 +1,6 @@
 # December pricing measurement
 
-Black Betty serves the read-only scorecard at `/performance/pricing`. Open a private JSON report locally, or configure `VITE_PRICING_REPORT_BUCKET` for an existing private Supabase bucket whose read policy restricts access to authorized Black Betty buyers and admins. The route downloads `december-2026/scorecard.json` with the signed-in user's session. Keep real reports outside Git and the Vite public directory.
+Black Betty serves the read-only scorecard at `/performance/pricing`. The signed-in route reads the most recent as-of date for the frozen December edition from the buyer/admin-only table `black_betty_pricing_scorecards`. Authorized report publishers can insert a frozen report as a new dated row. Browser users have SELECT access only. As an alternative, open a private JSON report locally, or configure `VITE_PRICING_REPORT_BUCKET` for an existing private Supabase bucket whose read policy restricts access to authorized Black Betty buyers and admins. The route downloads `december-2026/scorecard.json` with the signed-in user's session. Keep real reports outside Git and the Vite public directory.
 
 ## Freeze and append
 

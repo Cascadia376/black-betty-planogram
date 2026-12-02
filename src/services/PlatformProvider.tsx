@@ -26,6 +26,20 @@ const repository = configuredSupabase
   ? createSupabaseMerchandisingRepository(configuredSupabase)
   : new MockMerchandisingRepository();
 
+async function loadPricingSnapshot(): Promise<unknown | null> {
+  if (!configuredSupabase) return null;
+  const bucket = import.meta.env.VITE_PRICING_REPORT_BUCKET;
+  if (bucket) {
+    const { data, error } = await configuredSupabase.storage.from(bucket).download("december-2026/scorecard.json");
+    if (error) throw error;
+    return JSON.parse(await data.text());
+  }
+  const { data, error } = await configuredSupabase.from("black_betty_pricing_scorecards")
+    .select("report").eq("edition", "DEC-2026 v1").order("as_of", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data?.report ?? null;
+}
+
 export type BlackBettyRole = "buyer" | "admin";
 
 export function canManagePhysicalReference(authEnabled: boolean, role?: BlackBettyRole): boolean {
@@ -195,13 +209,7 @@ export function PlatformProvider({ children, adapter = repository, productMaster
   const value = useMemo<PlatformContextValue>(() => ({
     data, loading, error, role, setRole, refresh, productMaster: effectiveProductMaster,
     authEnabled: Boolean(configuredSupabase),
-    loadPricingSnapshot: async () => {
-      const bucket = import.meta.env.VITE_PRICING_REPORT_BUCKET;
-      if (!configuredSupabase || !bucket) return null;
-      const result = await configuredSupabase.storage.from(bucket).download("december-2026/scorecard.json");
-      if (result.error) throw result.error;
-      return JSON.parse(await result.data.text());
-    },
+    loadPricingSnapshot,
     userEmail: session?.user.email,
     blackBettyRole,
     purchasingReadinessAvailable: Boolean(configuredSupabase && environment.VITE_URSUS_MAJOR_BASE_URL),
