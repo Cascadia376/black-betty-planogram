@@ -53,7 +53,11 @@ export function Scorecard({ report }: { report: Report }) {
     .map(r=>r.day).sort().at(-1);
   const verified = spec.cohort.filter(r=>r.effective);
   const items = new Map(spec.cohort.map(r=>[r.sku,r.name]));
-  const browse = (name: string, changes: Record<string,string>) => <Link className="font-semibold text-primary underline" to={url(changes)}>{name}</Link>;
+  const browse = (name: string, changes: Record<string,string>) => <Link className="font-semibold text-primary underline" to={url(changes)} onClick={event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setParams(url(changes), { flushSync: true, preventScrollReset: true });
+  }}>{name}</Link>;
   const comparisons = (title: string, groups: [React.ReactNode,Day[]][]) => <Card><h2 className="mb-2 font-semibold">{title}</h2>
     <Table headers={["Scope",...labels]} rows={groups.map(([name,rows])=>[name,...metrics(rows,basis)])}/></Card>;
   const stores = [...new Set(selected.map(r=>r.store))], skus = [...new Set(selected.map(r=>r.sku))];
