@@ -8,11 +8,19 @@ const number = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
 const money = (n: number | null) => n === null ? "—" : currency.format(n);
 const signed = (n: number | null) => n !== null && n > 0 ? "+" + money(n) : money(n);
 const pct = (n: number | null) => n === null ? "—" : (n * 100).toFixed(1) + "%";
-const labels = ["Baseline GP", "Actual GP", "Over / under", "Over / under %", "GP Δ / store-day", "Store-days", "Baseline units", "Actual units", "Baseline net sales", "Actual net sales", "Baseline margin", "Actual margin"];
+const labels = ["Coverage", "Baseline GP", "Actual GP", "Over / under", "Over / under %", "GP Δ / store-day", "Store-days", "Baseline units", "Actual units", "Baseline net sales", "Actual net sales", "Baseline margin", "Actual margin"];
 function metrics(rows: Day[], basis: Basis) {
   const r = rollup(rows, basis);
   const [bu, bn, bg] = r.baseline, [au, an, ag] = r.actual;
-  return [money(r.pairs ? bg : null), money(r.pairs ? ag : null), signed(r.delta), r.pct !== null && r.pct > 0 ? "+" + pct(r.pct) : pct(r.pct), signed(r.perDay), r.days,
+  let coverage = r.pairs + (r.pairs === 1 ? " SKU/store-day" : " SKU/store-days");
+  if (!r.pairs) {
+    if (!rows.length) coverage = "No observations in date range";
+    else if (rows.every(row => !row.complete)) coverage = "Sales feed unavailable";
+    else if (rows.every(row => row.flags.some(flag => flag.startsWith("Transition day")))) coverage = "Price transition day";
+    else if (basis === "model" && rollup(rows, "historical").pairs) coverage = "Weekday history only";
+    else coverage = "No paired days · see exclusions";
+  }
+  return [coverage, money(r.pairs ? bg : null), money(r.pairs ? ag : null), signed(r.delta), r.pct !== null && r.pct > 0 ? "+" + pct(r.pct) : pct(r.pct), signed(r.perDay), r.days,
     r.pairs ? number.format(bu) : "—", r.pairs ? number.format(au) : "—", money(r.pairs ? bn : null), money(r.pairs ? an : null),
     pct(bn > 0 ? bg / bn : null), pct(an > 0 ? ag / an : null)];
 }
@@ -36,7 +44,7 @@ export function Scorecard({ report }: { report: Report }) {
   const { spec } = report;
   const store = params.get("store") ?? "", sku = params.get("sku") ?? "";
   const start = params.get("from") ?? "", end = params.get("to") ?? "";
-  const basis: Basis = params.get("basis") === "historical" ? "historical" : "model";
+  const basis: Basis = params.get("basis") === "model" ? "model" : "historical";
   function url(changes: Record<string, string>) {
     const next = new URLSearchParams(params);
     for (const [key,value] of Object.entries(changes)) { if (value) next.set(key,value); else next.delete(key); }
@@ -64,14 +72,15 @@ export function Scorecard({ report }: { report: Report }) {
   return <>
     <Card><div className="flex flex-wrap items-center gap-3"><h2 className="text-lg font-semibold">All changed SKUs · all participating stores</h2><Badge>{spec.version}</Badge></div>
       {all.pairs < hist.pairs && <p className="mt-2 text-sm font-medium">Control coverage is insufficient for a full-group profit estimate.</p>}
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div><p className="text-xs text-text-secondary">GP vs weekday history · all covered changes</p><strong className="text-2xl">{signed(hist.delta)}</strong></div>
+        <div><p className="text-xs text-text-secondary">Complete store-days with weekday history</p><strong className="text-2xl">{hist.days}</strong></div>
         <div><p className="text-xs text-text-secondary">Estimated incremental GP · matched subset</p><strong className="text-2xl">{signed(all.delta)}</strong></div>
-        <div><p className="text-xs text-text-secondary">Store-days with a matched estimate</p><strong className="text-2xl">{all.days}</strong></div>
         <div><p className="text-xs text-text-secondary">Latest complete day</p><strong className="text-xl">{latest ?? "Unavailable"}</strong></div>
       </div><p className="mt-3 text-sm">{all.pairs ? `Matched controls cover ${all.pairs} SKU/store-days across ${all.days} store-days. This estimate applies only to that coverage.` : "No clean matched-control days in this period."} Weekday history covers {hist.pairs} SKU/store-days across {hist.days} distinct store-days. Basket-level loyalty effects are unallocated. Guests switching into or out of this group can change chain-wide GP.</p>
-      <Table headers={["Group comparison",...labels]} rows={[["Matched controls",...metrics(timed,"model")],["Weekday history",...metrics(timed,"historical")]]} /></Card>
+      <Table headers={["Group comparison",...labels]} rows={[["Weekday history",...metrics(timed,"historical")],["Matched controls",...metrics(timed,"model")]]} /></Card>
     <Card><div className="grid gap-3 lg:grid-cols-5">
-      <Field label="Comparison"><select aria-label="Comparison" className={inputClass} value={basis} onChange={e=>filter("basis", e.target.value)}><option value="model">Matched controls</option><option value="historical">Weekday history</option></select></Field>
+      <Field label="Comparison"><select aria-label="Comparison" className={inputClass} value={basis} onChange={e=>filter("basis", e.target.value)}><option value="historical">Weekday history</option><option value="model">Matched controls</option></select></Field>
       <Field label="Store"><select aria-label="Store" className={inputClass} value={store} onChange={e=>filter("store", e.target.value)}><option value="">All stores</option>{Object.entries(spec.stores).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></Field>
       <Field label="SKU"><select aria-label="SKU" className={inputClass} value={sku} onChange={e=>filter("sku", e.target.value)}><option value="">All SKUs</option>{[...items].map(([id,name])=><option key={id} value={id}>{name} · {id}</option>)}</select></Field>
       <Field label="From"><input className={inputClass} type="date" max={end || report.asOf} value={start} onChange={e=>filter("from", e.target.value)}/></Field>
