@@ -757,7 +757,7 @@ test("navigates the Crown Isle merchandising workflow", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Compliance review" })).toBeVisible();
   await page.getByRole("button", { name: "Save review" }).click();
   await expect(page.getByRole("status")).toContainText("saved");
-  await page.getByRole("navigation").getByRole("link", { name: "Performance" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Performance", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Performance & Recommendations" })).toBeVisible();
   await page.getByRole("link", { name: "Crown Isle / Endcap A" }).click();
   await expect(page.getByRole("heading", { name: "Crown Isle / Endcap A" })).toBeVisible();

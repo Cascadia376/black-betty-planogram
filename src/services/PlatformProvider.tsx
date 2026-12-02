@@ -41,6 +41,7 @@ interface PlatformContextValue {
   userEmail?: string;
   blackBettyRole?: BlackBettyRole;
   productMaster: ProductMasterLookup;
+  loadPricingSnapshot(): Promise<unknown | null>;
   purchasingReadinessAvailable: boolean;
   loadPurchasingReadiness(input: PurchasingReadinessRequest): Promise<CampaignPurchasingReadiness>;
   setRole(role: UserRole): void;
@@ -194,6 +195,13 @@ export function PlatformProvider({ children, adapter = repository, productMaster
   const value = useMemo<PlatformContextValue>(() => ({
     data, loading, error, role, setRole, refresh, productMaster: effectiveProductMaster,
     authEnabled: Boolean(configuredSupabase),
+    loadPricingSnapshot: async () => {
+      const bucket = import.meta.env.VITE_PRICING_REPORT_BUCKET;
+      if (!configuredSupabase || !bucket) return null;
+      const result = await configuredSupabase.storage.from(bucket).download("december-2026/scorecard.json");
+      if (result.error) throw result.error;
+      return JSON.parse(await result.data.text());
+    },
     userEmail: session?.user.email,
     blackBettyRole,
     purchasingReadinessAvailable: Boolean(configuredSupabase && environment.VITE_URSUS_MAJOR_BASE_URL),
