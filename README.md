@@ -4,6 +4,10 @@ Merchandising planning and store instructions for Cascadia Liquor. Black Betty i
 
 **Current scope and release evidence:** [hardening record](docs/HARDENING_RUN_2026-09-21.md), [production gate](docs/PRODUCTION_GATE.md) and [rollback runbook](docs/PRODUCTION_ROLLBACK.md). Older phase documents describe historical decisions, not the current deployment or readiness status.
 
+## Product documentation
+
+Start with the [Black Betty PRD](docs/BLACK_BETTY_PRD.md) for product scope and boundaries, the [Black Betty roadmap](docs/BLACK_BETTY_ROADMAP.md) for sequencing and next decisions, and the [documentation index](docs/BLACK_BETTY_DOCS_INDEX.md) for implementation and release references.
+
 ## Buyer workflow
 
 1. **Create a campaign.** Enter a name, owner, type and valid start/end dates. Save and reopen the same campaign rather than treating it as a temporary wizard.
