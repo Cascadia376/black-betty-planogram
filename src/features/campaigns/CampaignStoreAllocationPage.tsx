@@ -43,6 +43,12 @@ export function CampaignStoreAllocationPage() {
           await platform.reconcileOnd(27 + index);
           setMessage(`Parksville pilot saved at v${28 + index}.`);
         })}>{label}</Button>)}
+      <h2>All 12 stores · reviewed OND opening allocations</h2>
+      {["Apply remaining 933 groups at v30", "Undo chain cleanup at v31", "Reapply chain cleanup at v32", "Undo chain cleanup at v33"].map((label, index) =>
+        <Button key={label} onClick={() => void act(async () => {
+          await platform.reconcileOnd(30 + index, true);
+          setMessage(`Chain cleanup saved at v${31 + index}.`);
+        })}>{label}</Button>)}
     </Card>}
     <Card><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Store allocation readiness</h2><p className="mt-1 text-sm text-text-secondary">{readiness.included} included · {readiness.ready} ready · {readiness.needsReview} need review · {readiness.notStarted} not started</p><p className="text-sm text-text-muted">{readiness.completePlacements} / {readiness.totalPlacements} placements complete</p></div><Badge tone={readiness.complete ? "success" : "warning"}>{readiness.complete ? "Ready for review" : `${readiness.needsReview} exceptions`}</Badge></div></Card>
     {message && <div role="alert" className="rounded-md border border-error/30 bg-error-subtle p-3 text-sm text-error">{message}</div>}
