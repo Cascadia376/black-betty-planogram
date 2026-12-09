@@ -1,3 +1,4 @@
+import { ondVerificationEnabled } from "../../adapters/supabase/ondSupersession";
 import { ExternalLink, Lightbulb, MapPin, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -36,7 +37,7 @@ export function CampaignStoreAllocationPage() {
   return <DataState loading={loading} error={error}>{!campaign || !data ? <EmptyState title="Campaign not found" message="Unable to open store allocation." /> : <div className="space-y-5">
     <PageHeader eyebrow="Stores" title={campaign.name} description={`${formatDate(campaign.startDate)} to ${formatDate(campaign.endDate)} · Choose where each campaign display will go.`} actions={readiness.complete ? <Link className="inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground" to={`/campaigns/${campaign.id}/review`}>Continue to Review</Link> : undefined} />
     <CampaignWorkflowStepper campaign={campaign} data={data} current="stores" />
-    {platform.blackBettyRole && campaign.id === "f8b48965-66b3-4475-9776-2b6b72469c86" && <Card>
+    {ondVerificationEnabled && platform.blackBettyRole && campaign.id === "f8b48965-66b3-4475-9776-2b6b72469c86" && <Card>
       <h2>Chain-wide OND duplicate review</h2>
       <label>Reviewed v27 manifest <input type="file" accept=".json" onChange={event => setManifest(event.target.files?.[0])} /></label>
       <Button disabled={!manifest} onClick={() => void act(async () => { await platform.reconcileOnd(manifest!, false); setMessage("Supersession saved."); })}>Retire 1,868 duplicate inputs</Button>
