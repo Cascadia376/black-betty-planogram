@@ -14,6 +14,8 @@ import { readEnvironment } from "../lib/environment";
 import type { ProductMasterLookup } from "./products/ProductMasterLookup";
 import { fetchPurchasingReadiness, type CampaignPurchasingReadiness, type PurchasingReadinessRequest } from "./purchasingReadiness";
 
+import { saveOndSupersession } from "../adapters/supabase/ondSupersession";
+
 const environment = readEnvironment();
 const productMasterKey = environment.VITE_SUPABASE_PUBLISHABLE_KEY || environment.VITE_SUPABASE_ANON_KEY;
 const configuredSupabase = environment.VITE_SUPABASE_URL && productMasterKey
@@ -61,6 +63,7 @@ interface PlatformContextValue {
   setRole(role: UserRole): void;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
+  reconcileOnd(file: File, rollback: boolean): Promise<void>;
   updateCategorySpace(input: UpdateCategorySpaceInput): Promise<CategorySpace>;
   duplicateStoreLayout(layoutId: UUID, name?: string): Promise<StoreLayout>;
   setCurrentStoreLayout(layoutId: UUID): Promise<void>;
@@ -209,6 +212,11 @@ export function PlatformProvider({ children, adapter = repository, productMaster
   const value = useMemo<PlatformContextValue>(() => ({
     data, loading, error, role, setRole, refresh, productMaster: effectiveProductMaster,
     authEnabled: Boolean(configuredSupabase),
+    reconcileOnd: async (file, rollback) => {
+      if (!configuredSupabase || !blackBettyRole) throw Error("Buyer access required");
+      await saveOndSupersession(configuredSupabase, await file.arrayBuffer(), rollback);
+      await refresh();
+    },
     loadPricingSnapshot,
     userEmail: session?.user.email,
     blackBettyRole,

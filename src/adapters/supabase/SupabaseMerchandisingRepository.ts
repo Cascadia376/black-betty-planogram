@@ -39,6 +39,7 @@ type SharedPlanningCollections = Pick<
 >;
 
 export type SharedPlanningSnapshot = SharedPlanningCollections & {
+  ondReconciliationReceipts?: unknown[];
   /** Product Master records referenced by campaigns; the master tables remain authoritative. */
   campaignProducts: Product[];
 };
@@ -182,6 +183,7 @@ export function createSupabaseMerchandisingRepository(client: SupabaseClient): M
     // including historical/unreferenced products and future extension fields.
     const planning = archiveCampaignId && loadedPlanning
       ? structuredClone(loadedPlanning) : sharedPlanningFromSnapshot(snapshot);
+    if (loadedPlanning?.ondReconciliationReceipts) planning.ondReconciliationReceipts = structuredClone(loadedPlanning.ondReconciliationReceipts);
     if (archiveCampaignId) {
       const matches = planning.campaigns.filter(campaign => campaign.id === archiveCampaignId);
       const changed = snapshot.campaigns.find(campaign => campaign.id === archiveCampaignId);
