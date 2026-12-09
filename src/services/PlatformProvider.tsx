@@ -63,7 +63,7 @@ interface PlatformContextValue {
   setRole(role: UserRole): void;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
-  reconcileOnd(file: File, rollback: boolean): Promise<void>;
+  reconcileOnd(expectedVersion: number): Promise<void>;
   updateCategorySpace(input: UpdateCategorySpaceInput): Promise<CategorySpace>;
   duplicateStoreLayout(layoutId: UUID, name?: string): Promise<StoreLayout>;
   setCurrentStoreLayout(layoutId: UUID): Promise<void>;
@@ -212,9 +212,9 @@ export function PlatformProvider({ children, adapter = repository, productMaster
   const value = useMemo<PlatformContextValue>(() => ({
     data, loading, error, role, setRole, refresh, productMaster: effectiveProductMaster,
     authEnabled: Boolean(configuredSupabase),
-    reconcileOnd: async (file, rollback) => {
+    reconcileOnd: async (expectedVersion) => {
       if (!configuredSupabase || !blackBettyRole) throw Error("Buyer access required");
-      await saveOndSupersession(configuredSupabase, await file.arrayBuffer(), rollback);
+      await saveOndSupersession(configuredSupabase, expectedVersion);
       await refresh();
     },
     loadPricingSnapshot,

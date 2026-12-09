@@ -14,7 +14,6 @@ export function CampaignStoreAllocationPage() {
   const platform = usePlatform();
   const { data, loading, error } = platform;
   const campaign = data?.campaigns.find((item) => item.id === campaignId);
-  const [manifest, setManifest] = useState<File>();
   const [view, setView] = useState<"display" | "store">("store");
   const [filter, setFilter] = useState("attention");
   const [message, setMessage] = useState<string>();
@@ -38,10 +37,12 @@ export function CampaignStoreAllocationPage() {
     <PageHeader eyebrow="Stores" title={campaign.name} description={`${formatDate(campaign.startDate)} to ${formatDate(campaign.endDate)} · Choose where each campaign display will go.`} actions={readiness.complete ? <Link className="inline-flex min-h-9 items-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground" to={`/campaigns/${campaign.id}/review`}>Continue to Review</Link> : undefined} />
     <CampaignWorkflowStepper campaign={campaign} data={data} current="stores" />
     {ondVerificationEnabled && platform.blackBettyRole && campaign.id === "f8b48965-66b3-4475-9776-2b6b72469c86" && <Card>
-      <h2>Chain-wide OND duplicate review</h2>
-      <label>Reviewed v27 manifest <input type="file" accept=".json" onChange={event => setManifest(event.target.files?.[0])} /></label>
-      <Button disabled={!manifest} onClick={() => void act(async () => { await platform.reconcileOnd(manifest!, false); setMessage("Supersession saved."); })}>Retire 1,868 duplicate inputs</Button>
-      <Button disabled={!manifest} onClick={() => void act(async () => { await platform.reconcileOnd(manifest!, true); setMessage("Original inputs restored."); })}>Undo v28 supersession</Button>
+      <h2>Parksville · Lucky 15 · M1 opening allocation</h2>
+      {["Apply at v27", "Undo at v28", "Reapply at v29", "Undo at v30"].map((label, index) =>
+        <Button key={label} onClick={() => void act(async () => {
+          await platform.reconcileOnd(27 + index);
+          setMessage(`Parksville pilot saved at v${28 + index}.`);
+        })}>{label}</Button>)}
     </Card>}
     <Card><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Store allocation readiness</h2><p className="mt-1 text-sm text-text-secondary">{readiness.included} included · {readiness.ready} ready · {readiness.needsReview} need review · {readiness.notStarted} not started</p><p className="text-sm text-text-muted">{readiness.completePlacements} / {readiness.totalPlacements} placements complete</p></div><Badge tone={readiness.complete ? "success" : "warning"}>{readiness.complete ? "Ready for review" : `${readiness.needsReview} exceptions`}</Badge></div></Card>
     {message && <div role="alert" className="rounded-md border border-error/30 bg-error-subtle p-3 text-sm text-error">{message}</div>}
